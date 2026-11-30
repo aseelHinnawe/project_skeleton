@@ -1,11 +1,11 @@
 from rest_framework.generics import CreateAPIView
 from rest_framework.permissions import AllowAny
-from .serializers import RegisterSerializer
 from django.contrib.auth import authenticate, get_user_model
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
+from accounts.serializers import RegisterSerializer
+from rest_framework.exceptions import AuthenticationFailed
 
 class RegisterView(CreateAPIView):
     serializer_class = RegisterSerializer
@@ -25,10 +25,7 @@ class LoginView(APIView):
         user = User.objects.filter(email=email).first()
 
         if user is None:
-            return Response(
-                {'error': 'Invalid email or password'},
-                status=status.HTTP_401_UNAUTHORIZED
-            )
+            raise AuthenticationFailed('Invalid email or password')
 
         user = authenticate(
             request,
@@ -37,10 +34,7 @@ class LoginView(APIView):
         )
 
         if user is None:
-            return Response(
-                {'error': 'Invalid email or password'},
-                status=status.HTTP_401_UNAUTHORIZED
-            )
+            raise AuthenticationFailed('Invalid email or password')
 
         refresh = RefreshToken.for_user(user)
 
